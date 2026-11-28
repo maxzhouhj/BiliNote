@@ -26,7 +26,8 @@ export default defineConfig(({ mode }) => {
   const envDir = process.env.DOCKER_BUILD ? __dirname : path.resolve(__dirname, '../')
   const env = loadEnv(mode, envDir)
 
-  const apiBaseUrl = env.VITE_API_BASE_URL || 'http://127.0.0.1:8483'
+  // Axios needs /api in its base URL; the proxy target must be the origin only.
+  const apiBaseUrl = new URL(env.VITE_API_BASE_URL || 'http://127.0.0.1:8483', 'http://127.0.0.1:8483').origin
   const port = parseInt(env.VITE_FRONTEND_PORT || '3015', 10)
   const appVersion = env.VITE_APP_VERSION || process.env.VITE_APP_VERSION || readAppVersion()
 
@@ -66,6 +67,10 @@ export default defineConfig(({ mode }) => {
           target: apiBaseUrl,
           changeOrigin: true,
           rewrite: path => path.replace(/^\/static/, '/static'),
+        },
+        '/uploads': {
+          target: apiBaseUrl,
+          changeOrigin: true,
         },
       },
     },

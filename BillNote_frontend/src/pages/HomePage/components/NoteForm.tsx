@@ -17,6 +17,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert.tsx'
 import { generateNote } from '@/services/note.ts'
 import { uploadFile } from '@/services/upload.ts'
 import { useTaskStore } from '@/store/taskStore'
+import { DEFAULT_NOTE_FORM_VALUES, useNoteFormDraft } from '@/hooks/useNoteFormDraft'
 import { useModelStore } from '@/store/modelStore'
 import {
   Tooltip,
@@ -38,7 +39,7 @@ import { Input } from '@/components/ui/input.tsx'
 import { Textarea } from '@/components/ui/textarea.tsx'
 import { noteStyles, noteFormats, videoPlatforms } from '@/constant/note.ts'
 import { fetchModels } from '@/services/model.ts'
-import { useNavigate } from 'react-router-dom'
+import { useSettingsNavigation } from '@/contexts/noteFormNavigationContext'
 import toast from 'react-hot-toast'
 
 /* -------------------- 校验 Schema -------------------- */
@@ -132,7 +133,7 @@ const CheckboxGroup = ({
 
 /* -------------------- 主组件 -------------------- */
 const NoteForm = () => {
-  const navigate = useNavigate();
+  const openSettings = useSettingsNavigation()
   const [isUploading, setIsUploading] = useState(false)
   const [uploadSuccess, setUploadSuccess] = useState(false)
   /* ---- 全局状态 ---- */
@@ -143,17 +144,10 @@ const NoteForm = () => {
   /* ---- 表单 ---- */
   const form = useForm<NoteFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      platform: 'bilibili',
-      quality: 'medium',
-      model_name: modelList[0]?.model_name || '',
-      style: 'minimal',
-      video_interval: 6,
-      grid_size: [2, 2],
-      format: [],
-    },
+    defaultValues: DEFAULT_NOTE_FORM_VALUES,
   })
   const currentTask = getCurrentTask()
+  useNoteFormDraft(form, currentTaskId, currentTask?.formData)
 
   /* ---- 派生状态（只 watch 一次，提高性能） ---- */
   const platform = useWatch({ control: form.control, name: 'platform' }) as string
@@ -161,7 +155,7 @@ const NoteForm = () => {
   const editing = currentTask && currentTask.id
 
   const goModelAdd = () => {
-    navigate("/settings/model");
+    openSettings('/settings/model')
   };
   /* ---- 副作用 ---- */
   useEffect(() => {
@@ -170,33 +164,10 @@ const NoteForm = () => {
     return
   }, [])
   useEffect(() => {
-    if (!currentTask) return
-    const { formData } = currentTask
-
-    console.log('currentTask.formData.platform:', formData.platform)
-
-    form.reset({
-      platform: formData.platform || 'bilibili',
-      video_url: formData.video_url || '',
-      model_name: formData.model_name || modelList[0]?.model_name || '',
-      style: formData.style || 'minimal',
-      quality: formData.quality || 'medium',
-      extras: formData.extras || '',
-      screenshot: formData.screenshot ?? false,
-      link: formData.link ?? false,
-      video_understanding: formData.video_understanding ?? false,
-      video_interval: formData.video_interval ?? 6,
-      grid_size: formData.grid_size ?? [2, 2],
-      format: formData.format ?? [],
-    })
-  }, [
-    // 当下面任意一个变了，就重新 reset
-    currentTaskId,
-    // modelList 用来兜底 model_name
-    modelList.length,
-    // 还要加上 formData 的各字段，或者直接 currentTask
-    currentTask?.formData,
-  ])
+    if (!form.getValues('model_name') && modelList.length > 0) {
+      form.setValue('model_name', modelList[0].model_name)
+    }
+  }, [form, modelList, currentTaskId])
 
   /* ---- 帮助函数 ---- */
   const isGenerating = () => !['SUCCESS', 'FAILED', undefined].includes(getCurrentTask()?.status)
@@ -248,7 +219,7 @@ const NoteForm = () => {
             ? '转写模型正在下载中，请稍候再提交'
             : '转写模型尚未下载，请先去「音频转写配置」页下载',
         )
-        if (!downloading) navigate('/settings/transcriber')
+        if (!downloading) openSettings('/settings/transcriber')
         return
       }
       // 其余错误：axios 拦截器已经弹过 toast，这里只兜底不让 promise 变成未处理 rejection
@@ -295,6 +266,7 @@ const NoteForm = () => {
         <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-4">
           {/* 顶部按钮 */}
           <FormButton></FormButton>
+          {!editing && <p role="status" className="text-muted-foreground text-xs">草稿 · 参数自动保存</p>}
 
           {/* 视频链接 & 平台 */}
           <SectionHeader title="视频链接" tip="支持 B 站、YouTube 等平台" />

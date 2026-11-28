@@ -11,6 +11,9 @@ lerna-debug.log*
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 BiliNote/pnpm-lock.yaml
 # Runtime data
+.runtime/
+# 本地导出的 cookie / 抓包数据，含凭据，不要提交
+/data/
 pids
 *.pid
 *.seed

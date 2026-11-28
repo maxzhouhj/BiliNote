@@ -4,6 +4,7 @@ import NoteForm from '@/pages/HomePage/components/NoteForm.tsx'
 import MarkdownViewer from '@/pages/HomePage/components/MarkdownViewer.tsx'
 import { useTaskStore } from '@/store/taskStore'
 import History from '@/pages/HomePage/components/History.tsx'
+import { NoteFormNavigationProvider } from '@/contexts/NoteFormNavigation'
 type ViewStatus = 'idle' | 'loading' | 'success' | 'failed'
 export const HomePage: FC = () => {
   const tasks = useTaskStore(state => state.tasks)
@@ -35,10 +36,12 @@ export const HomePage: FC = () => {
   //     })
   // }, [tasks]);
   return (
-    <HomeLayout
-      NoteForm={<NoteForm />}
-      Preview={<MarkdownViewer status={status} />}
-      History={<History />}
-    />
+    <NoteFormNavigationProvider>
+      <HomeLayout
+        NoteForm={<NoteForm />}
+        Preview={<MarkdownViewer status={status} />}
+        History={<History />}
+      />
+    </NoteFormNavigationProvider>
   )
 }

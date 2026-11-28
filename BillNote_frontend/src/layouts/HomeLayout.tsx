@@ -7,7 +7,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip.tsx'
 
-import { Link } from 'react-router-dom'
+import { useSettingsNavigation } from '@/contexts/noteFormNavigationContext'
 import { ResizablePanel, ResizablePanelGroup, ResizableHandle } from '@/components/ui/resizable'
 import { ScrollArea } from "@/components/ui/scroll-area.tsx"
 import type { ImperativePanelHandle } from 'react-resizable-panels'
@@ -20,7 +20,7 @@ interface IProps {
 }
 
 const HomeLayout: FC<IProps> = ({ NoteForm, Preview, History }) => {
-  const [, setShowSettings] = useState(false)
+  const openSettings = useSettingsNavigation()
   const [isLeftCollapsed, setIsLeftCollapsed] = useState(false)
   const [isMiddleCollapsed, setIsMiddleCollapsed] = useState(false)
   const leftPanelRef = useRef<ImperativePanelHandle>(null)
@@ -66,10 +66,10 @@ const HomeLayout: FC<IProps> = ({ NoteForm, Preview, History }) => {
                 </TooltipProvider>
                 <TooltipProvider>
                   <Tooltip>
-                    <TooltipTrigger onClick={() => setShowSettings(true)}>
-                      <Link to={'/settings'}>
+                    <TooltipTrigger asChild>
+                      <button type="button" aria-label="全局配置" onClick={() => openSettings('/settings')}>
                         <SlidersHorizontal className="text-muted-foreground hover:text-primary cursor-pointer" />
-                      </Link>
+                      </button>
                     </TooltipTrigger>
                     <TooltipContent>
                       <span>全局配置</span>
