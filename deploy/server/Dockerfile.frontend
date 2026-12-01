@@ -1,0 +1,14 @@
+ARG BASE_REGISTRY=docker.io
+FROM ${BASE_REGISTRY}/library/node:22-alpine AS build
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+COPY BillNote_frontend/package.json BillNote_frontend/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY BillNote_frontend/ .
+ENV VITE_API_BASE_URL=/api VITE_SCREENSHOT_BASE_URL=/static/screenshots
+RUN pnpm build
+
+ARG BASE_REGISTRY=docker.io
+FROM ${BASE_REGISTRY}/library/nginx:stable-alpine
+COPY deploy/server/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html

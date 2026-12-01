@@ -21,6 +21,9 @@ backend/bin/
 
 # 依赖和构建缓存
 node_modules/
+**/node_modules
+**/dist
+**/__pycache__
 __pycache__/
 *.py[cod]
 dist/
@@ -33,3 +36,14 @@ build/
 .env.local
 .env.*.local
 !.env.example
+**/.env
+**/.env.*
+!**/.env.example
+.venv
+**/.venv
+.runtime
+.agent
+data
+backend/config
+backend/vector_db
+deploy/server/backups

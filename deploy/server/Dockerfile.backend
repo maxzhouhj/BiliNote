@@ -1,0 +1,34 @@
+ARG BASE_REGISTRY=docker.io
+FROM ${BASE_REGISTRY}/library/python:3.11-slim-bookworm
+ARG PIP_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple
+ARG APT_MIRROR=mirrors.tuna.tsinghua.edu.cn
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/opt/bilinote/backend
+RUN sed -i "s|http://deb.debian.org|https://${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=3 update \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+    ffmpeg nodejs libgomp1 libglib2.0-0 libpango-1.0-0 libpangoft2-1.0-0 \
+    fonts-dejavu-core fonts-noto-cjk ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/bilinote/backend
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir --index-url ${PIP_INDEX} -r requirements.txt
+COPY backend/ .
+RUN useradd --uid 10001 --create-home bilinote \
+    && mkdir -p /srv/bilinote/app/config /srv/bilinote/app/uploads \
+      /srv/bilinote/app/static/screenshots /srv/bilinote/app/note_results \
+      /srv/bilinote/app/data /srv/bilinote/app/vector_db /srv/bilinote/app/logs \
+      /srv/bilinote/models /srv/bilinote/cache /srv/bilinote/tmp \
+    && for path in data static; do \
+      rm -rf "/opt/bilinote/backend/$path"; \
+      ln -s "/srv/bilinote/app/$path" "/opt/bilinote/backend/$path"; \
+    done \
+    && rm -rf /opt/bilinote/backend/models \
+    && ln -s /srv/bilinote/models /opt/bilinote/backend/models \
+    && chown -R 10001:10001 /srv/bilinote
+COPY deploy/server/start-backend.sh /usr/local/bin/bilinote-start
+RUN sed -i 's/\r$//' /usr/local/bin/bilinote-start && chmod 755 /usr/local/bin/bilinote-start
+USER 10001:10001
+WORKDIR /srv/bilinote/app
+EXPOSE 8483
+CMD ["/usr/local/bin/bilinote-start"]

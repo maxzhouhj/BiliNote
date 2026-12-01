@@ -1,6 +1,6 @@
 # 特性文档索引
 
-更新日期：2026-11-25。规范入口：[.agent.md](../.agent.md)。
+更新日期：2026-12-02。规范入口：[.agent.md](../.agent.md)。
 
 ## 必读与按需读取
 
@@ -11,8 +11,9 @@
 | [抖音下载](features/douyin-download.md) | 抖音任务失败、平台适配 | 分享页 SSR 主路径、媒体下载与 ffmpeg 抽音频、验证与限制 |
 | [抖音 Cookie TSV 转换](features/douyin-cookie-export.md) | Cookie 导入、抖音请求排查 | 转换逻辑、配置写入、命令、真实验证边界 |
 | [抖音 Cookie 油猴脚本导出](features/douyin-cookie-userscript.md) | 浏览器手动导出 Cookie、油猴脚本 | 手动菜单触发、账号命名、GM 优先与回退、单行 txt 格式与官方限制 |
+| [服务器部署（阿里云 ECS）](features/server-deployment.md) | 在云服务器用 Compose 部署、升级、备份 | 单机拓扑、卷与数据路径、访问与安全边界、备份恢复、未实机验证的边界 |
 
-启动、缓存、浏览器状态与 D 盘路径以 [本地启动与缓存路径](../doc/本地启动与缓存路径.md) 为专项参考。
+启动、缓存、浏览器状态与 D 盘路径以 [本地启动与缓存路径](../doc/本地启动与缓存路径.md) 为专项参考；阿里云单机部署见 [阿里云部署](../doc/阿里云部署.md)。
 
 ## 历史资料
 

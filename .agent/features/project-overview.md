@@ -1,6 +1,6 @@
 # 项目目录与主要代码逻辑
 
-更新日期：2026-10-21。
+更新日期：2026-12-02。
 
 ## 目标与当前状态
 
@@ -26,6 +26,7 @@ BiliNote 将平台视频或本地音视频转换成结构化笔记：下载/字�
 | [BillNote_frontend/src](../../BillNote_frontend/src/) | React/TypeScript 页面、请求服务、状态与组件 |
 | [BillNote_extension/src](../../BillNote_extension/src/) | Vue 浏览器扩展，通过后端 API 发起任务 |
 | [scripts](../../scripts/) | Windows 启动器、进程管理、验证及 Cookie 转换工具 |
+| [compose.server.yml](../../compose.server.yml)、[deploy/server](../../deploy/server/) | 单机服务器部署：Compose 拓扑、后端/前端镜像、nginx 反代与启动脚本 |
 | [doc](../../doc/) | 专项使用与调试文档 |
 | [.agent](../) | 特性索引、实现说明及历史排查记录；不是运行时配置目录 |
 
@@ -65,6 +66,7 @@ BiliNote 将平台视频或本地音视频转换成结构化笔记：下载/字�
 - [path_helper](../../backend/app/utils/path_helper.py) 的源码下载路径当前有两层 `data`，不要凭目录名称擅自迁移缓存。
 - 根目录 `data/` 是本次 Cookie 导出材料目录，不等于后端下载目录；其中内容含凭据，禁止提交或粘贴到文档。
 - 日志、数据库、浏览器状态、模型和缓存均须保留；迁移前明确每条路径的实际来源与配置覆盖关系。
+- 服务器部署与本地启动是两套入口：ECS 上用 [compose.server.yml](../../compose.server.yml) 构建镜像，运行数据放在命名卷而不是仓库目录；操作步骤和安全边界见 [阿里云部署](../../doc/阿里云部署.md)，实现说明见 [服务器部署](server-deployment.md)。
 
 ## 验证方式与结果
 
